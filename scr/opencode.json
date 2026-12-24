@@ -1,0 +1,15 @@
+{
+    "$schema": "https://opencode.ai/config.json",
+    "mcp": {
+        "laravel-boost": {
+            "type": "local",
+            "enabled": true,
+            "command": [
+                "wsl.exe",
+                "/usr/bin/php8.5",
+                "/home/hien/cn-dx23tt12-nguyenthitrucha-academic-advising-system/scr/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}

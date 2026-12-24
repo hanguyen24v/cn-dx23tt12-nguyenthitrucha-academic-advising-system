@@ -1,0 +1,19 @@
+# Hệ điều hành / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Biến môi trường và secrets
+.env
+.env.*
+!.env.example
+
+# Phụ thuộc / build (phòng trường hợp đặt ngoài scr/)
+vendor/
+node_modules/
+
+# Tệp tác vụ nội bộ
+note/
