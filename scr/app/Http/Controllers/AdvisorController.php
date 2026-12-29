@@ -10,6 +10,10 @@ use Illuminate\View\View;
 
 class AdvisorController extends Controller
 {
+    /**
+     * Liệt kê danh sách giảng viên cố vấn đang hoạt động.
+     * Hỗ trợ tìm kiếm theo tên/email và lọc theo lĩnh vực tư vấn.
+     */
     public function index(Request $request): View
     {
         $query = AdvisorProfile::with(['user', 'topics'])->where('is_active', true);
@@ -29,6 +33,10 @@ class AdvisorController extends Controller
         return view('advisors.index', compact('advisors', 'topics'));
     }
 
+    /**
+     * Xem chi tiết một giảng viên cố vấn và các khung giờ rảnh sắp tới
+     * (kèm trạng thái đã có lịch chờ duyệt/đã duyệt để sinh viên biết còn trống hay không).
+     */
     public function show(Request $request, AdvisorProfile $advisor): View
     {
         $advisor->load(['user', 'topics']);

@@ -11,6 +11,10 @@ use Illuminate\View\View;
 
 class AvailabilityController extends Controller
 {
+    /**
+     * Hiển thị danh sách khung giờ rảnh của giảng viên.
+     * Giảng viên chỉ xem khung giờ của mình; admin có thể chọn xem theo từng cố vấn.
+     */
     public function index(): View|RedirectResponse
     {
         $user = Auth::user();
@@ -34,6 +38,10 @@ class AvailabilityController extends Controller
         return view('availabilities.index', compact('advisors', 'selectedAdvisorId', 'availabilities'));
     }
 
+    /**
+     * Tạo khung giờ rảnh mới cho giảng viên.
+     * Kiểm tra ngày không ở quá khứ, giờ kết thúc sau giờ bắt đầu và không bị chồng lấn.
+     */
     public function store(Request $request): RedirectResponse
     {
         $user = Auth::user();
@@ -79,6 +87,10 @@ class AvailabilityController extends Controller
         return back()->with('success', 'Đã mở thêm khung giờ tư vấn.');
     }
 
+    /**
+     * Xóa khung giờ rảnh (chỉ chủ sở hữu hoặc admin).
+     * Không cho xóa nếu khung giờ đang có lịch hẹn chờ duyệt/đã duyệt.
+     */
     public function destroy(AdvisorAvailability $availability): RedirectResponse
     {
         $user = Auth::user();

@@ -9,6 +9,10 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    /**
+     * Hiển thị form đăng nhập.
+     * Nếu người dùng đã đăng nhập thì chuyển thẳng về dashboard.
+     */
     public function showLogin(): View|RedirectResponse
     {
         if (Auth::check()) {
@@ -18,6 +22,10 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    /**
+     * Xử lý đăng nhập: kiểm tra email/mật khẩu, tạo phiên làm việc mới
+     * và chuyển hướng đến trang được yêu cầu (hoặc dashboard).
+     */
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -39,6 +47,9 @@ class AuthController extends Controller
         return back()->withErrors(['email' => 'Thông tin đăng nhập không chính xác.'])->onlyInput('email');
     }
 
+    /**
+     * Đăng xuất: hủy phiên hiện tại, tái tạo token CSRF rồi về trang đăng nhập.
+     */
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();

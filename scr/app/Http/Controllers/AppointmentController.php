@@ -14,6 +14,10 @@ use Illuminate\View\View;
 
 class AppointmentController extends Controller
 {
+    /**
+     * Hiển thị form đăng ký tư vấn cho một giảng viên cố vấn.
+     * Chỉ sinh viên được phép; nhận sẵn khung giờ (availability) nếu chọn từ trang cố vấn.
+     */
     public function create(Request $request, AdvisorProfile $advisor): View|RedirectResponse
     {
         $user = Auth::user();
@@ -42,6 +46,11 @@ class AppointmentController extends Controller
         return view('appointments.create', compact('advisor', 'availability', 'availabilities', 'topics'));
     }
 
+    /**
+     * Lưu yêu cầu đặt lịch tư vấn của sinh viên.
+     * Kiểm tra dữ liệu, kiểm tra khung giờ còn hợp lệ và không bị trùng lịch
+     * (pending/approved), sau đó tạo appointment + ghi lịch sử trạng thái trong transaction.
+     */
     public function store(Request $request): RedirectResponse
     {
         $user = Auth::user();
@@ -101,6 +110,13 @@ class AppointmentController extends Controller
             ->with('success', 'Đã gửi yêu cầu '.$appointment->code.' tới '.$advisor->displayName().'.');
     }
 
+    /**
+     * Danh sách lịch hẹn theo vai trò:
+     * - Sinh viên: chỉ lịch của mình.
+     * - Giảng viên: chỉ lịch gửi đến mình.
+     * - Quản trị: toàn bộ.
+     * Hỗ trợ lọc đa tiêu chí: từ khóa (mã/tiêu đề/tên/MSSV/cố vấn), trạng thái, cố vấn, khoảng ngày.
+     */
     public function index(Request $request): View
     {
         $user = Auth::user();
@@ -146,6 +162,10 @@ class AppointmentController extends Controller
         return view('appointments.index', compact('appointments', 'advisors'));
     }
 
+    /**
+     * Xem chi tiết một lịch hẹn (kèm lịch sử thay đổi trạng thái).
+     * Có kiểm tra quyền truy cập theo vai trò/sở hữu.
+     */
     public function show(Appointment $appointment): View
     {
         $this->checkAccess($appointment);
@@ -154,6 +174,10 @@ class AppointmentController extends Controller
         return view('appointments.show', compact('appointment'));
     }
 
+    /**
+     * Giảng viên/admin duyệt lịch hẹn đang chờ:
+     * yêu cầu meeting_link hợp lệ, kiểm tra trùng lịch đã duyệt, cập nhật trạng thái và ghi log.
+     */
     public function approve(Request $request, Appointment $appointment): RedirectResponse
     {
         $this->checkAccess($appointment, true);
@@ -196,6 +220,9 @@ class AppointmentController extends Controller
         return back()->with('success', 'Đã duyệt lịch '.$appointment->code.' và gửi link phòng họp cho sinh viên.');
     }
 
+    /**
+     * Giảng viên/admin từ chối lịch hẹn đang chờ: bắt buộc nhập lý do và ghi log trạng thái.
+     */
     public function reject(Request $request, Appointment $appointment): RedirectResponse
     {
         $this->checkAccess($appointment, true);
@@ -220,6 +247,9 @@ class AppointmentController extends Controller
         return back()->with('success', 'Đã từ chối lịch '.$appointment->code.'.');
     }
 
+    /**
+     * Giảng viên/admin đánh dấu lịch hẹn đã duyệt là hoàn thành và ghi log.
+     */
     public function complete(Appointment $appointment): RedirectResponse
     {
         $this->checkAccess($appointment, true);
@@ -237,6 +267,10 @@ class AppointmentController extends Controller
         return back()->with('success', 'Đã đánh dấu hoàn thành buổi tư vấn '.$appointment->code.'.');
     }
 
+    /**
+     * Hủy lịch hẹn (sinh viên chủ lịch hoặc giảng viên/admin phụ trách).
+     * Chỉ cho phép hủy khi lịch đang pending/approved.
+     */
     public function cancel(Appointment $appointment): RedirectResponse
     {
         $this->checkAccess($appointment);
@@ -254,6 +288,12 @@ class AppointmentController extends Controller
         return back()->with('success', 'Đã hủy lịch hẹn '.$appointment->code.'.');
     }
 
+    /**
+     * Kiểm tra quyền truy cập lịch hẹn.
+     * - Admin: luôn được phép.
+     * - lecturerOnly=true: chỉ giảng viên phụ trách (hoặc admin) mới được xử lý.
+     * - Mặc định: sinh viên chủ lịch hoặc giảng viên phụ trách mới được xem.
+     */
     private function checkAccess(Appointment $appointment, bool $lecturerOnly = false): void
     {
         $user = Auth::user();
@@ -274,6 +314,11 @@ class AppointmentController extends Controller
         }
     }
 
+    /**
+     * Kiểm tra trùng lịch của một giảng viên trong cùng ngày/khoảng giờ.
+     * Dùng giao đoạn thời gian (start < end2 && end > start2) và chỉ xét các trạng thái chỉ định.
+     * Có thể bỏ qua một appointment (khi duyệt lại chính lịch đó).
+     */
     private function hasConflict(
         int $advisorProfileId,
         string $date,
@@ -291,6 +336,9 @@ class AppointmentController extends Controller
             ->exists();
     }
 
+    /**
+     * Ghi lịch sử chuyển trạng thái lịch hẹn (phục vụ truy vết trong bảng appointment_status_logs).
+     */
     private function logStatus(Appointment $appointment, ?string $from, string $to, string $note): void
     {
         AppointmentStatusLog::create([

@@ -15,6 +15,9 @@ class BackupController extends Controller
     private const DISK = 'local';
     private const FOLDER = 'backups';
 
+    /**
+     * Trang quản trị sao lưu: liệt kê lịch sử backup_logs và các file sao lưu hiện có.
+     */
     public function index(): View
     {
         $logs = BackupLog::with('performedBy')->latest()->paginate(15);
@@ -30,6 +33,12 @@ class BackupController extends Controller
         return view('admin.backups', compact('logs', 'files'));
     }
 
+    /**
+     * Tạo bản sao lưu CSDL hiện tại.
+     * - MySQL: chạy mysqldump (truyền mật khẩu qua biến môi trường MYSQL_PWD).
+     * - SQLite: sao chép file .sqlite.
+     * Kết quả (thành công/thất bại) được ghi vào bảng backup_logs.
+     */
     public function backup(): RedirectResponse
     {
         $disk = Storage::disk(self::DISK);
@@ -98,6 +107,12 @@ class BackupController extends Controller
         }
     }
 
+    /**
+     * Phục hồi CSDL từ file sao lưu đã chọn hoặc file tải lên.
+     * - MySQL: chạy mysql và nạp nội dung .sql.
+     * - SQLite: ghi đè file cơ sở dữ liệu.
+     * Luôn ghi log trạng thái phục hồi vào backup_logs.
+     */
     public function restore(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -169,6 +184,9 @@ class BackupController extends Controller
         }
     }
 
+    /**
+     * Tải về một file sao lưu (chỉ lấy tên file an toàn bằng basename để tránh path traversal).
+     */
     public function download(string $fileName): \Symfony\Component\HttpFoundation\StreamedResponse|RedirectResponse
     {
         $fileName = basename($fileName);

@@ -12,6 +12,12 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    /**
+     * Hiển thị trang chủ theo vai trò người dùng:
+     * - Sinh viên: lịch hẹn của mình, số lịch sắp tới, số khung giờ đang mở.
+     * - Giảng viên: lịch hẹn gửi đến, số yêu cầu chờ duyệt, số khung giờ.
+     * - Quản trị: thống kê tổng quan và 10 lịch hẹn mới nhất.
+     */
     public function index(): View
     {
         $user = Auth::user();
